@@ -404,22 +404,11 @@ function renderArcDiagram(lat, bearingDeg, moonArc) {
 const SLOW_LOOKUP_HINT_MS = 5000;
 
 // Debug panel: shows each server the street lookup tries, with timings.
-// Toggled by a checkbox (remembered per browser) or ?debug in the URL.
-const debugToggle = document.getElementById('debug-toggle');
+// Only shown with ?debug in the URL.
 const debugLogEl = document.getElementById('debug-log');
+debugLogEl.hidden = !new URLSearchParams(location.search).has('debug');
 let debugT0 = 0;
 let debugTicker = null;
-
-function readDebugPref() {
-  if (new URLSearchParams(location.search).has('debug')) return true;
-  try { return localStorage.getItem('streetHengeDebug') === '1'; } catch { return false; }
-}
-debugToggle.checked = readDebugPref();
-debugLogEl.hidden = !debugToggle.checked;
-debugToggle.addEventListener('change', () => {
-  debugLogEl.hidden = !debugToggle.checked;
-  try { localStorage.setItem('streetHengeDebug', debugToggle.checked ? '1' : '0'); } catch { /* private mode */ }
-});
 
 function debugLog(message) {
   const line = document.createElement('div');

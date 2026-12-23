@@ -336,15 +336,6 @@ button:hover {
   opacity: 0.55;
 }
 
-#debug-toggle-label {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.3rem;
-  margin-top: 0.75rem;
-  font-size: 0.75rem;
-  color: #767676;
-}
-
 #debug-log {
   font-family: ui-monospace, Menlo, Consolas, monospace;
   font-size: 0.75rem;
@@ -424,11 +415,6 @@ button:hover {
 
   #moon-tolerance {
     font-size: 1rem;
-  }
-
-  #debug-toggle-label {
-    min-height: 40px;
-    margin-top: 0.25rem;
   }
 
   .cal-link {
