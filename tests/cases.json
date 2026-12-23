@@ -1,0 +1,47 @@
+[
+  {
+    "name": "franklin_st_chapel_hill",
+    "note": "Long EW-ish run of Franklin St, Chapel Hill NC (West Franklin through downtown, before it curves NE toward campus). Bearing derived from actual OSM way geometry.",
+    "lat": 35.9134,
+    "lon": -79.0548,
+    "bearingDeg": 65.9,
+    "startDate": "2026-01-01T12:00:00Z",
+    "days": 366
+  },
+  {
+    "name": "ns_street_same_lat",
+    "note": "A hypothetical north-south street at the same latitude as Franklin St. Should never align for any of the four cases -- the achievable sunrise/sunset azimuth arcs at this latitude don't come near 0/180.",
+    "lat": 35.9134,
+    "lon": -79.0548,
+    "bearingDeg": 0,
+    "startDate": "2026-01-01T12:00:00Z",
+    "days": 366
+  },
+  {
+    "name": "manhattan_grid",
+    "note": "Manhattan's numbered cross streets, bearing ~119.4 (grid rotated ~29 degrees east of true north). sunsetFar should land near the known Manhattanhenge date (~late May, full-disk convention), sunriseNear near the 'reverse' event in January.",
+    "lat": 40.7484,
+    "lon": -73.9857,
+    "bearingDeg": 119.4,
+    "startDate": "2026-01-01T12:00:00Z",
+    "days": 366
+  },
+  {
+    "name": "tromso_high_latitude",
+    "note": "High latitude (69.65N) -- exercises polar day/night, where findEvent returns null for some days.",
+    "lat": 69.6496,
+    "lon": 18.9560,
+    "bearingDeg": 90,
+    "startDate": "2026-01-01T12:00:00Z",
+    "days": 366
+  },
+  {
+    "name": "quito_equatorial",
+    "note": "Near-equatorial (-0.18N) -- narrowest achievable azimuth arc relative to due east/west.",
+    "lat": -0.1807,
+    "lon": -78.4678,
+    "bearingDeg": 100,
+    "startDate": "2026-01-01T12:00:00Z",
+    "days": 366
+  }
+]

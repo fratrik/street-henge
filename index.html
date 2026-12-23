@@ -1,0 +1,175 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Street Henge</title>
+  <meta name="description" content="Pick any street in the world and see when the sun or moon next rises or sets in line with it, like Manhattanhenge for your own street." />
+  <!-- No og:url or canonical link on purpose: they would make link previews of
+       a shared street point at the bare page instead of that street. -->
+  <meta property="og:type" content="website" />
+  <meta property="og:site_name" content="Street Henge" />
+  <meta property="og:title" content="Street Henge: when does the sun line up with your street?" />
+  <meta property="og:description" content="Pick any street in the world and see when the sun or moon next rises or sets in line with it." />
+  <meta property="og:image" content="https://fratrik.com/street-henge/assets/preview.png" />
+  <meta property="og:image:type" content="image/png" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta property="og:image:alt" content="A low sun shining straight down a city street, with the words Street Henge" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="Street Henge: when does the sun line up with your street?" />
+  <meta name="twitter:description" content="Pick any street in the world and see when the sun or moon next rises or sets in line with it." />
+  <meta name="twitter:image" content="https://fratrik.com/street-henge/assets/preview.png" />
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml" />
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha384-sHL9NAb7lN7rfvG5lfHpm643Xkcjzp4jFvuavGOndn6pjVqS6ny56CAt3nsEVT4H" crossorigin="anonymous" />
+  <link rel="stylesheet" href="src/style.css" />
+</head>
+<body>
+  <div id="app">
+    <header id="header">
+      <div id="intro">
+        <h1>Street Henge</h1>
+        <p class="subtitle">Click a point on a street to find out when the sun or moon next rises or sets aligned with it.</p>
+      </div>
+      <form id="search-form" role="search">
+        <input id="search-input" type="search" enterkeyhint="search" maxlength="200" autocomplete="off"
+          placeholder="City or address" aria-label="Find a city or address" />
+        <button id="search-btn" type="submit">Search</button>
+        <div id="search-output" hidden>
+          <p id="search-message" role="status"></p>
+          <ul id="search-list"></ul>
+        </div>
+      </form>
+    </header>
+
+    <div id="layout">
+      <div id="map"></div>
+      <button id="panel-toggle" type="button" aria-expanded="true">Hide panel</button>
+
+      <aside id="panel">
+        <div id="mode-controls">
+          <button id="manual-mode-btn" type="button">Place two points manually</button>
+          <span id="manual-hint" hidden>Click two points along the street.</span>
+          <button id="cancel-manual-btn" type="button" hidden>Cancel</button>
+          <button id="locate-btn" type="button" hidden>Use my location</button>
+        </div>
+
+        <p id="examples">
+          Or try
+          <a href="?at=40.75497,-73.9842&amp;z=15">42nd Street, New York</a>,
+          <a href="?at=41.882,-87.631&amp;z=15">Madison Street, Chicago</a>, or the
+          <a href="?at=48.87,2.307&amp;z=15">Champs-Élysées, Paris</a>.
+        </p>
+
+        <div id="status" role="status"></div>
+
+        <div id="street-info" hidden>
+          <div id="street-heading">
+            <h2 id="street-name"></h2>
+            <div id="street-meta"></div>
+          </div>
+          <button id="copy-link-btn" type="button">Copy link to this street</button>
+          <input id="copy-link-field" type="text" readonly hidden aria-label="Link to this street" />
+        </div>
+
+        <div id="results" hidden>
+          <p id="next-sun" hidden></p>
+          <h3>Sun alignments</h3>
+          <table id="results-table">
+            <thead>
+              <tr>
+                <th>Event</th>
+                <th>First or last glimpse</th>
+                <th>Whole sun showing</th>
+              </tr>
+            </thead>
+            <tbody></tbody>
+          </table>
+          <p class="note">
+            "First or last glimpse" is the usual sunrise or sunset: only the sun's top edge shows.
+            "Whole sun showing" is when the full disk sits just above the horizon, which often makes the
+            better photo. Most streets that align do so twice a year, on about the same dates
+            every year. Times assume a flat, open horizon, so hills and buildings will shift
+            or block the view.
+          </p>
+        </div>
+
+        <div id="moon-results" hidden>
+          <h3>
+            Moon alignments
+            <span class="tolerance-control">
+              within
+              <select id="moon-tolerance">
+                <option value="0.5">0.5&deg;</option>
+                <option value="1.0" selected>1.0&deg;</option>
+                <option value="2.0">2.0&deg;</option>
+              </select>
+            </span>
+          </h3>
+          <div id="moon-summary"></div>
+          <table id="moon-table">
+            <thead>
+              <tr>
+                <th>When</th>
+                <th>Event</th>
+                <th>Off by</th>
+                <th>Moon</th>
+              </tr>
+            </thead>
+            <tbody></tbody>
+          </table>
+          <p class="note">
+            The moon's rise azimuth jumps 5-12&deg; between consecutive nights, so it usually
+            steps over a street's bearing rather than landing exactly on it. That's why these are
+            near misses within a tolerance. Rows are dimmed when the moon is a thin
+            crescent or the sky is too bright to see it well. &starf; marks the best
+            combination of tight alignment, bright moon, and dark sky.
+          </p>
+        </div>
+
+        <div id="arc-diagram-wrap" hidden>
+          <h3>Achievable sun &amp; moon azimuths</h3>
+          <svg id="arc-diagram" viewBox="-6 -6 232 232" width="220" height="220"></svg>
+          <p class="note">
+            The inner bands are the range of azimuths the sun can rise (orange) or set
+            (blue) in over the year at this latitude. The outer, paler bands are the same for
+            the moon, which swings wider because its orbit is tilted ~5&deg; from the
+            ecliptic. The dashed lines are the street's two directions. A street whose
+            direction misses the sun's band but falls inside the moon's can never catch a
+            sunrise down its length, but can still catch a moonrise.
+          </p>
+        </div>
+
+        <label id="debug-toggle-label"><input type="checkbox" id="debug-toggle" /> Show lookup log</label>
+        <div id="debug-log" hidden>
+          <div class="debug-lines"></div>
+          <div class="debug-elapsed"></div>
+        </div>
+        <details id="about">
+          <summary>About and privacy</summary>
+          <p>
+            Street Henge has no accounts, ads or tracking, and no server of its own: the dates are worked
+            out in your browser. To draw the map and find places, your browser contacts these free services:
+          </p>
+          <ul>
+            <li><strong>Map and streets:</strong> OpenStreetMap and OpenFreeMap get the area you're viewing.
+              If OpenFreeMap can't answer a click, the clicked point goes to Overpass or Nominatim.</li>
+            <li><strong>Search:</strong> what you type goes to Photon as you type, with the rough area of the
+              map. When you press Search, it may also go to the US Census Bureau's address lookup or Nominatim.</li>
+            <li><strong>Page code:</strong> two libraries load from unpkg and jsDelivr.</li>
+          </ul>
+          <p>
+            "Use my location" only runs when you press it, and moves the map there. Links you copy
+            contain the location of the street.
+          </p>
+          <p><a href="https://github.com/fratrik/street-henge">Source code</a> (MIT license)</p>
+        </details>
+      </aside>
+    </div>
+  </div>
+
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha384-cxOPjt7s7Iz04uaHJceBmS+qpjv2JkIHNVcuOrM+YHwZOmJGBXI00mdUXEq65HTH" crossorigin="anonymous"></script>
+  <script src="https://cdn.jsdelivr.net/npm/tz-lookup@6.1.25/tz.js" integrity="sha384-hu4xDymJTssX8+i8qDUKexc5lIusgVeLPv72brg57d+WMdeCGtr3A1U8oW8PEtaP" crossorigin="anonymous"></script>
+  <script type="module" src="src/app.js"></script>
+</body>
+</html>

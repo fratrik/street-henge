@@ -1,0 +1,56 @@
+{
+  "positionSites": [
+    { "name": "chapel_hill", "lat": 35.9134, "lon": -79.0548 },
+    { "name": "tromso", "lat": 69.6496, "lon": 18.956 },
+    { "name": "quito", "lat": -0.1807, "lon": -78.4678 },
+    { "name": "sydney", "lat": -33.8688, "lon": 151.2093 }
+  ],
+  "positionInstants": [
+    "2026-01-01T00:00:00Z",
+    "2026-02-14T06:30:00Z",
+    "2026-03-27T12:45:00Z",
+    "2026-05-09T18:15:00Z",
+    "2026-06-21T03:00:00Z",
+    "2026-08-03T21:20:00Z",
+    "2026-09-15T09:05:00Z",
+    "2026-11-27T15:40:00Z",
+    "2027-04-18T23:55:00Z",
+    "2028-07-09T11:11:00Z",
+    "2030-12-25T08:00:00Z",
+    "2024-03-15T14:00:00Z"
+  ],
+  "eventWindowStart": "2026-08-19T00:00:00Z",
+  "eventWindowDays": 20,
+  "streets": [
+    {
+      "name": "franklin_st_chapel_hill",
+      "note": "The long EW-ish run of Franklin St, Chapel Hill NC -- same bearing the sun fixtures use.",
+      "lat": 35.9134,
+      "lon": -79.0548,
+      "bearingDeg": 65.9,
+      "startDate": "2026-08-19T00:00:00Z",
+      "days": 200,
+      "toleranceDeg": 1.0
+    },
+    {
+      "name": "ns_street_chapel_hill",
+      "note": "North-south street at the same latitude. The sun can never align here; the moon's wider declination range means it may still fail, but the arc is wider -- this fixture pins that behavior down.",
+      "lat": 35.9134,
+      "lon": -79.0548,
+      "bearingDeg": 0.0,
+      "startDate": "2026-08-19T00:00:00Z",
+      "days": 200,
+      "toleranceDeg": 1.0
+    },
+    {
+      "name": "tromso_high_latitude",
+      "note": "High latitude -- exercises days with no moonrise or no moonset at all.",
+      "lat": 69.6496,
+      "lon": 18.956,
+      "bearingDeg": 90.0,
+      "startDate": "2026-08-19T00:00:00Z",
+      "days": 120,
+      "toleranceDeg": 1.0
+    }
+  ]
+}
